@@ -13,6 +13,107 @@ import (
 	"github.com/aws/aws-sdk-go/private/protocol/jsonrpc"
 )
 
+const opBatchGetSecretValue = "BatchGetSecretValue"
+
+// BatchGetSecretValueRequest generates a "aws/request.Request" representing the
+// client's request for the BatchGetSecretValue operation. The "output" return
+// value will be populated with the request's response once the request completes
+// successfully.
+//
+// Use "Send" method on the returned Request to send the API call to the service.
+// the "output" return value is not valid until after Send returns without error.
+//
+// See BatchGetSecretValue for more information on using the BatchGetSecretValue
+// API call, and error handling.
+//
+// This method is useful when you want to inject custom logic or configuration
+// into the SDK's request lifecycle. Such as custom headers, or retry logic.
+//
+//	// Example sending a request using the BatchGetSecretValueRequest method.
+//	req, resp := client.BatchGetSecretValueRequest(params)
+//
+//	err := req.Send()
+//	if err == nil { // resp is now filled
+//	    fmt.Println(resp)
+//	}
+//
+// See also, https://docs.aws.amazon.com/goto/WebAPI/secretsmanager-2017-10-17/BatchGetSecretValue
+func (c *SecretsManager) BatchGetSecretValueRequest(input *BatchGetSecretValueInput) (req *request.Request, output *BatchGetSecretValueOutput) {
+	op := &request.Operation{
+		Name:       opBatchGetSecretValue,
+		HTTPMethod: "POST",
+		HTTPPath:   "/",
+	}
+
+	if input == nil {
+		input = &BatchGetSecretValueInput{}
+	}
+
+	output = &BatchGetSecretValueOutput{}
+	req = c.newRequest(op, input, output)
+	return
+}
+
+// BatchGetSecretValue API operation for AWS Secrets Manager.
+//
+// Returns awserr.Error for service API and SDK errors. Use runtime type assertions
+// with awserr.Error's Code and Message methods to get detailed information about
+// the error.
+//
+// See the AWS API reference guide for AWS Secrets Manager's
+// API operation BatchGetSecretValue for usage and error information.
+//
+// Returned Error Types:
+//
+//   - ResourceNotFoundException
+//     Secrets Manager can't find the resource that you asked for.
+//
+//   - InvalidParameterException
+//     The parameter name or value is invalid.
+//
+//   - InvalidRequestException
+//     A parameter value is not valid for the current state of the resource.
+//
+//     Possible causes:
+//
+//   - The secret is scheduled for deletion.
+//
+//   - You tried to enable rotation on a secret that doesn't already have a
+//     Lambda function ARN configured and you didn't include such an ARN as a
+//     parameter in this call.
+//
+//   - DecryptionFailure
+//     Secrets Manager can't decrypt the protected secret text using the provided
+//     KMS key.
+//
+//   - InternalServiceError
+//     An error occurred on the server side.
+//
+//   - InvalidNextTokenException
+//     The NextToken value is invalid.
+//
+// See also, https://docs.aws.amazon.com/goto/WebAPI/secretsmanager-2017-10-17/BatchGetSecretValue
+func (c *SecretsManager) BatchGetSecretValue(input *BatchGetSecretValueInput) (*BatchGetSecretValueOutput, error) {
+	req, out := c.BatchGetSecretValueRequest(input)
+	return out, req.Send()
+}
+
+// BatchGetSecretValueWithContext is the same as BatchGetSecretValue with the addition of
+// the ability to pass a context and additional request options.
+//
+// See BatchGetSecretValue for details on how to use this API operation.
+//
+// The context must be non-nil and will be used for request cancellation. If
+// the context is nil a panic will occur. In the future the SDK may create
+// sub-contexts for http.Requests. See https://golang.org/pkg/context/
+// for more information on using Contexts.
+func (c *SecretsManager) BatchGetSecretValueWithContext(ctx aws.Context, input *BatchGetSecretValueInput, opts ...request.Option) (*BatchGetSecretValueOutput, error) {
+	req, out := c.BatchGetSecretValueRequest(input)
+	req.SetContext(ctx)
+	req.ApplyOptions(opts...)
+	return out, req.Send()
+}
+
 const opCancelRotateSecret = "CancelRotateSecret"
 
 // CancelRotateSecretRequest generates a "aws/request.Request" representing the
@@ -1128,6 +1229,17 @@ func (c *SecretsManager) ListSecretsRequest(input *ListSecretsInput) (req *reque
 //
 //   - InvalidParameterException
 //     The parameter name or value is invalid.
+//
+//   - InvalidRequestException
+//     A parameter value is not valid for the current state of the resource.
+//
+//     Possible causes:
+//
+//   - The secret is scheduled for deletion.
+//
+//   - You tried to enable rotation on a secret that doesn't already have a
+//     Lambda function ARN configured and you didn't include such an ARN as a
+//     parameter in this call.
 //
 //   - InvalidNextTokenException
 //     The NextToken value is invalid.
@@ -2630,6 +2742,181 @@ func (c *SecretsManager) ValidateResourcePolicyWithContext(ctx aws.Context, inpu
 	return out, req.Send()
 }
 
+type APIErrorType struct {
+	_ struct{} `type:"structure"`
+
+	ErrorCode *string `type:"string"`
+
+	Message *string `type:"string"`
+
+	SecretId *string `min:"1" type:"string"`
+}
+
+// String returns the string representation.
+//
+// API parameter values that are decorated as "sensitive" in the API will not
+// be included in the string output. The member name will be present, but the
+// value will be replaced with "sensitive".
+func (s APIErrorType) String() string {
+	return awsutil.Prettify(s)
+}
+
+// GoString returns the string representation.
+//
+// API parameter values that are decorated as "sensitive" in the API will not
+// be included in the string output. The member name will be present, but the
+// value will be replaced with "sensitive".
+func (s APIErrorType) GoString() string {
+	return s.String()
+}
+
+// SetErrorCode sets the ErrorCode field's value.
+func (s *APIErrorType) SetErrorCode(v string) *APIErrorType {
+	s.ErrorCode = &v
+	return s
+}
+
+// SetMessage sets the Message field's value.
+func (s *APIErrorType) SetMessage(v string) *APIErrorType {
+	s.Message = &v
+	return s
+}
+
+// SetSecretId sets the SecretId field's value.
+func (s *APIErrorType) SetSecretId(v string) *APIErrorType {
+	s.SecretId = &v
+	return s
+}
+
+type BatchGetSecretValueInput struct {
+	_ struct{} `type:"structure"`
+
+	Filters []*Filter `type:"list"`
+
+	MaxResults *int64 `min:"1" type:"integer"`
+
+	NextToken *string `min:"1" type:"string"`
+
+	SecretIdList []*string `min:"1" type:"list"`
+}
+
+// String returns the string representation.
+//
+// API parameter values that are decorated as "sensitive" in the API will not
+// be included in the string output. The member name will be present, but the
+// value will be replaced with "sensitive".
+func (s BatchGetSecretValueInput) String() string {
+	return awsutil.Prettify(s)
+}
+
+// GoString returns the string representation.
+//
+// API parameter values that are decorated as "sensitive" in the API will not
+// be included in the string output. The member name will be present, but the
+// value will be replaced with "sensitive".
+func (s BatchGetSecretValueInput) GoString() string {
+	return s.String()
+}
+
+// Validate inspects the fields of the type to determine if they are valid.
+func (s *BatchGetSecretValueInput) Validate() error {
+	invalidParams := request.ErrInvalidParams{Context: "BatchGetSecretValueInput"}
+	if s.MaxResults != nil && *s.MaxResults < 1 {
+		invalidParams.Add(request.NewErrParamMinValue("MaxResults", 1))
+	}
+	if s.NextToken != nil && len(*s.NextToken) < 1 {
+		invalidParams.Add(request.NewErrParamMinLen("NextToken", 1))
+	}
+	if s.SecretIdList != nil && len(s.SecretIdList) < 1 {
+		invalidParams.Add(request.NewErrParamMinLen("SecretIdList", 1))
+	}
+	if s.Filters != nil {
+		for i, v := range s.Filters {
+			if v == nil {
+				continue
+			}
+			if err := v.Validate(); err != nil {
+				invalidParams.AddNested(fmt.Sprintf("%s[%v]", "Filters", i), err.(request.ErrInvalidParams))
+			}
+		}
+	}
+
+	if invalidParams.Len() > 0 {
+		return invalidParams
+	}
+	return nil
+}
+
+// SetFilters sets the Filters field's value.
+func (s *BatchGetSecretValueInput) SetFilters(v []*Filter) *BatchGetSecretValueInput {
+	s.Filters = v
+	return s
+}
+
+// SetMaxResults sets the MaxResults field's value.
+func (s *BatchGetSecretValueInput) SetMaxResults(v int64) *BatchGetSecretValueInput {
+	s.MaxResults = &v
+	return s
+}
+
+// SetNextToken sets the NextToken field's value.
+func (s *BatchGetSecretValueInput) SetNextToken(v string) *BatchGetSecretValueInput {
+	s.NextToken = &v
+	return s
+}
+
+// SetSecretIdList sets the SecretIdList field's value.
+func (s *BatchGetSecretValueInput) SetSecretIdList(v []*string) *BatchGetSecretValueInput {
+	s.SecretIdList = v
+	return s
+}
+
+type BatchGetSecretValueOutput struct {
+	_ struct{} `type:"structure"`
+
+	Errors []*APIErrorType `type:"list"`
+
+	NextToken *string `min:"1" type:"string"`
+
+	SecretValues []*SecretValueEntry `type:"list"`
+}
+
+// String returns the string representation.
+//
+// API parameter values that are decorated as "sensitive" in the API will not
+// be included in the string output. The member name will be present, but the
+// value will be replaced with "sensitive".
+func (s BatchGetSecretValueOutput) String() string {
+	return awsutil.Prettify(s)
+}
+
+// GoString returns the string representation.
+//
+// API parameter values that are decorated as "sensitive" in the API will not
+// be included in the string output. The member name will be present, but the
+// value will be replaced with "sensitive".
+func (s BatchGetSecretValueOutput) GoString() string {
+	return s.String()
+}
+
+// SetErrors sets the Errors field's value.
+func (s *BatchGetSecretValueOutput) SetErrors(v []*APIErrorType) *BatchGetSecretValueOutput {
+	s.Errors = v
+	return s
+}
+
+// SetNextToken sets the NextToken field's value.
+func (s *BatchGetSecretValueOutput) SetNextToken(v string) *BatchGetSecretValueOutput {
+	s.NextToken = &v
+	return s
+}
+
+// SetSecretValues sets the SecretValues field's value.
+func (s *BatchGetSecretValueOutput) SetSecretValues(v []*SecretValueEntry) *BatchGetSecretValueOutput {
+	s.SecretValues = v
+	return s
+}
+
 type CancelRotateSecretInput struct {
 	_ struct{} `type:"structure"`
 
@@ -2820,7 +3107,7 @@ type CreateSecretInput struct {
 	// String and GoString methods.
 	//
 	// SecretBinary is automatically base64 encoded/decoded by the SDK.
-	SecretBinary []byte `type:"blob" sensitive:"true"`
+	SecretBinary []byte `min:"1" type:"blob" sensitive:"true"`
 
 	// The text data to encrypt and store in this new version of the secret. We
 	// recommend you use a JSON structure of key/value pairs for your secret value.
@@ -2835,7 +3122,7 @@ type CreateSecretInput struct {
 	// SecretString is a sensitive parameter and its value will be
 	// replaced with "sensitive" in string returned by CreateSecretInput's
 	// String and GoString methods.
-	SecretString *string `type:"string" sensitive:"true"`
+	SecretString *string `min:"1" type:"string" sensitive:"true"`
 
 	// A list of tags to attach to the secret. Each tag is a key and value pair
 	// of strings in a JSON text string, for example:
@@ -2912,6 +3199,12 @@ func (s *CreateSecretInput) Validate() error {
 	}
 	if s.Name != nil && len(*s.Name) < 1 {
 		invalidParams.Add(request.NewErrParamMinLen("Name", 1))
+	}
+	if s.SecretBinary != nil && len(s.SecretBinary) < 1 {
+		invalidParams.Add(request.NewErrParamMinLen("SecretBinary", 1))
+	}
+	if s.SecretString != nil && len(*s.SecretString) < 1 {
+		invalidParams.Add(request.NewErrParamMinLen("SecretString", 1))
 	}
 	if s.AddReplicaRegions != nil {
 		for i, v := range s.AddReplicaRegions {
@@ -3451,6 +3744,8 @@ type DescribeSecretOutput struct {
 	// The name of the secret.
 	Name *string `min:"1" type:"string"`
 
+	NextRotationDate *time.Time `type:"timestamp"`
+
 	// The name of the service that created this secret.
 	OwningService *string `min:"1" type:"string"`
 
@@ -3579,6 +3874,12 @@ func (s *DescribeSecretOutput) SetLastRotatedDate(v time.Time) *DescribeSecretOu
 // SetName sets the Name field's value.
 func (s *DescribeSecretOutput) SetName(v string) *DescribeSecretOutput {
 	s.Name = &v
+	return s
+}
+
+// SetNextRotationDate sets the NextRotationDate field's value.
+func (s *DescribeSecretOutput) SetNextRotationDate(v time.Time) *DescribeSecretOutput {
+	s.NextRotationDate = &v
 	return s
 }
 
@@ -4138,7 +4439,7 @@ type GetSecretValueOutput struct {
 	// String and GoString methods.
 	//
 	// SecretBinary is automatically base64 encoded/decoded by the SDK.
-	SecretBinary []byte `type:"blob" sensitive:"true"`
+	SecretBinary []byte `min:"1" type:"blob" sensitive:"true"`
 
 	// The decrypted secret value, if the secret value was originally provided as
 	// a string or through the Secrets Manager console.
@@ -4149,7 +4450,7 @@ type GetSecretValueOutput struct {
 	// SecretString is a sensitive parameter and its value will be
 	// replaced with "sensitive" in string returned by GetSecretValueOutput's
 	// String and GoString methods.
-	SecretString *string `type:"string" sensitive:"true"`
+	SecretString *string `min:"1" type:"string" sensitive:"true"`
 
 	// The unique identifier of this version of the secret.
 	VersionId *string `min:"32" type:"string"`
@@ -4708,6 +5009,8 @@ type ListSecretsInput struct {
 	// The filters to apply to the list of secrets.
 	Filters []*Filter `type:"list"`
 
+	IncludePlannedDeletion *bool `type:"boolean"`
+
 	// The number of results to include in the response.
 	//
 	// If there are more results available, in the response, Secrets Manager includes
@@ -4719,6 +5022,8 @@ type ListSecretsInput struct {
 	// call did not show all results. To get the next results, call ListSecrets
 	// again with this value.
 	NextToken *string `min:"1" type:"string"`
+
+	SortBy *string `type:"string" enum:"SortByType"`
 
 	// Lists secrets in the requested order.
 	SortOrder *string `type:"string" enum:"SortOrderType"`
@@ -4774,6 +5079,12 @@ func (s *ListSecretsInput) SetFilters(v []*Filter) *ListSecretsInput {
 	return s
 }
 
+// SetIncludePlannedDeletion sets the IncludePlannedDeletion field's value.
+func (s *ListSecretsInput) SetIncludePlannedDeletion(v bool) *ListSecretsInput {
+	s.IncludePlannedDeletion = &v
+	return s
+}
+
 // SetMaxResults sets the MaxResults field's value.
 func (s *ListSecretsInput) SetMaxResults(v int64) *ListSecretsInput {
 	s.MaxResults = &v
@@ -4783,6 +5094,12 @@ func (s *ListSecretsInput) SetMaxResults(v int64) *ListSecretsInput {
 // SetNextToken sets the NextToken field's value.
 func (s *ListSecretsInput) SetNextToken(v string) *ListSecretsInput {
 	s.NextToken = &v
+	return s
+}
+
+// SetSortBy sets the SortBy field's value.
+func (s *ListSecretsInput) SetSortBy(v string) *ListSecretsInput {
+	s.SortBy = &v
 	return s
 }
 
@@ -5182,6 +5499,11 @@ type PutSecretValueInput struct {
 	// This value becomes the VersionId of the new version.
 	ClientRequestToken *string `min:"32" type:"string" idempotencyToken:"true"`
 
+	// RotationToken is a sensitive parameter and its value will be
+	// replaced with "sensitive" in string returned by PutSecretValueInput's
+	// String and GoString methods.
+	RotationToken *string `min:"36" type:"string" sensitive:"true"`
+
 	// The binary data to encrypt and store in the new version of the secret. To
 	// use this parameter in the command-line tools, we recommend that you store
 	// your binary data in a file and then pass the contents of the file as a parameter.
@@ -5195,7 +5517,7 @@ type PutSecretValueInput struct {
 	// String and GoString methods.
 	//
 	// SecretBinary is automatically base64 encoded/decoded by the SDK.
-	SecretBinary []byte `type:"blob" sensitive:"true"`
+	SecretBinary []byte `min:"1" type:"blob" sensitive:"true"`
 
 	// The ARN or name of the secret to add a new version to.
 	//
@@ -5217,7 +5539,7 @@ type PutSecretValueInput struct {
 	// SecretString is a sensitive parameter and its value will be
 	// replaced with "sensitive" in string returned by PutSecretValueInput's
 	// String and GoString methods.
-	SecretString *string `type:"string" sensitive:"true"`
+	SecretString *string `min:"1" type:"string" sensitive:"true"`
 
 	// A list of staging labels to attach to this version of the secret. Secrets
 	// Manager uses staging labels to track versions of a secret through the rotation
@@ -5259,11 +5581,20 @@ func (s *PutSecretValueInput) Validate() error {
 	if s.ClientRequestToken != nil && len(*s.ClientRequestToken) < 32 {
 		invalidParams.Add(request.NewErrParamMinLen("ClientRequestToken", 32))
 	}
+	if s.RotationToken != nil && len(*s.RotationToken) < 36 {
+		invalidParams.Add(request.NewErrParamMinLen("RotationToken", 36))
+	}
+	if s.SecretBinary != nil && len(s.SecretBinary) < 1 {
+		invalidParams.Add(request.NewErrParamMinLen("SecretBinary", 1))
+	}
 	if s.SecretId == nil {
 		invalidParams.Add(request.NewErrParamRequired("SecretId"))
 	}
 	if s.SecretId != nil && len(*s.SecretId) < 1 {
 		invalidParams.Add(request.NewErrParamMinLen("SecretId", 1))
+	}
+	if s.SecretString != nil && len(*s.SecretString) < 1 {
+		invalidParams.Add(request.NewErrParamMinLen("SecretString", 1))
 	}
 	if s.VersionStages != nil && len(s.VersionStages) < 1 {
 		invalidParams.Add(request.NewErrParamMinLen("VersionStages", 1))
@@ -5278,6 +5609,12 @@ func (s *PutSecretValueInput) Validate() error {
 // SetClientRequestToken sets the ClientRequestToken field's value.
 func (s *PutSecretValueInput) SetClientRequestToken(v string) *PutSecretValueInput {
 	s.ClientRequestToken = &v
+	return s
+}
+
+// SetRotationToken sets the RotationToken field's value.
+func (s *PutSecretValueInput) SetRotationToken(v string) *PutSecretValueInput {
+	s.RotationToken = &v
 	return s
 }
 
@@ -6252,6 +6589,8 @@ type SecretListEntry struct {
 	// in the folder prod.
 	Name *string `min:"1" type:"string"`
 
+	NextRotationDate *time.Time `type:"timestamp"`
+
 	// Returns the name of the service that created the secret.
 	OwningService *string `min:"1" type:"string"`
 
@@ -6355,6 +6694,12 @@ func (s *SecretListEntry) SetName(v string) *SecretListEntry {
 	return s
 }
 
+// SetNextRotationDate sets the NextRotationDate field's value.
+func (s *SecretListEntry) SetNextRotationDate(v time.Time) *SecretListEntry {
+	s.NextRotationDate = &v
+	return s
+}
+
 // SetOwningService sets the OwningService field's value.
 func (s *SecretListEntry) SetOwningService(v string) *SecretListEntry {
 	s.OwningService = &v
@@ -6394,6 +6739,92 @@ func (s *SecretListEntry) SetSecretVersionsToStages(v map[string][]*string) *Sec
 // SetTags sets the Tags field's value.
 func (s *SecretListEntry) SetTags(v []*Tag) *SecretListEntry {
 	s.Tags = v
+	return s
+}
+
+type SecretValueEntry struct {
+	_ struct{} `type:"structure"`
+
+	ARN *string `min:"20" type:"string"`
+
+	CreatedDate *time.Time `type:"timestamp"`
+
+	Name *string `min:"1" type:"string"`
+
+	// SecretBinary is a sensitive parameter and its value will be
+	// replaced with "sensitive" in string returned by SecretValueEntry's
+	// String and GoString methods.
+	//
+	// SecretBinary is automatically base64 encoded/decoded by the SDK.
+	SecretBinary []byte `min:"1" type:"blob" sensitive:"true"`
+
+	// SecretString is a sensitive parameter and its value will be
+	// replaced with "sensitive" in string returned by SecretValueEntry's
+	// String and GoString methods.
+	SecretString *string `min:"1" type:"string" sensitive:"true"`
+
+	VersionId *string `min:"32" type:"string"`
+
+	VersionStages []*string `min:"1" type:"list"`
+}
+
+// String returns the string representation.
+//
+// API parameter values that are decorated as "sensitive" in the API will not
+// be included in the string output. The member name will be present, but the
+// value will be replaced with "sensitive".
+func (s SecretValueEntry) String() string {
+	return awsutil.Prettify(s)
+}
+
+// GoString returns the string representation.
+//
+// API parameter values that are decorated as "sensitive" in the API will not
+// be included in the string output. The member name will be present, but the
+// value will be replaced with "sensitive".
+func (s SecretValueEntry) GoString() string {
+	return s.String()
+}
+
+// SetARN sets the ARN field's value.
+func (s *SecretValueEntry) SetARN(v string) *SecretValueEntry {
+	s.ARN = &v
+	return s
+}
+
+// SetCreatedDate sets the CreatedDate field's value.
+func (s *SecretValueEntry) SetCreatedDate(v time.Time) *SecretValueEntry {
+	s.CreatedDate = &v
+	return s
+}
+
+// SetName sets the Name field's value.
+func (s *SecretValueEntry) SetName(v string) *SecretValueEntry {
+	s.Name = &v
+	return s
+}
+
+// SetSecretBinary sets the SecretBinary field's value.
+func (s *SecretValueEntry) SetSecretBinary(v []byte) *SecretValueEntry {
+	s.SecretBinary = v
+	return s
+}
+
+// SetSecretString sets the SecretString field's value.
+func (s *SecretValueEntry) SetSecretString(v string) *SecretValueEntry {
+	s.SecretString = &v
+	return s
+}
+
+// SetVersionId sets the VersionId field's value.
+func (s *SecretValueEntry) SetVersionId(v string) *SecretValueEntry {
+	s.VersionId = &v
+	return s
+}
+
+// SetVersionStages sets the VersionStages field's value.
+func (s *SecretValueEntry) SetVersionStages(v []*string) *SecretValueEntry {
+	s.VersionStages = v
 	return s
 }
 
@@ -6850,7 +7281,7 @@ type UpdateSecretInput struct {
 	// String and GoString methods.
 	//
 	// SecretBinary is automatically base64 encoded/decoded by the SDK.
-	SecretBinary []byte `type:"blob" sensitive:"true"`
+	SecretBinary []byte `min:"1" type:"blob" sensitive:"true"`
 
 	// The ARN or name of the secret.
 	//
@@ -6868,7 +7299,7 @@ type UpdateSecretInput struct {
 	// SecretString is a sensitive parameter and its value will be
 	// replaced with "sensitive" in string returned by UpdateSecretInput's
 	// String and GoString methods.
-	SecretString *string `type:"string" sensitive:"true"`
+	SecretString *string `min:"1" type:"string" sensitive:"true"`
 }
 
 // String returns the string representation.
@@ -6895,11 +7326,17 @@ func (s *UpdateSecretInput) Validate() error {
 	if s.ClientRequestToken != nil && len(*s.ClientRequestToken) < 32 {
 		invalidParams.Add(request.NewErrParamMinLen("ClientRequestToken", 32))
 	}
+	if s.SecretBinary != nil && len(s.SecretBinary) < 1 {
+		invalidParams.Add(request.NewErrParamMinLen("SecretBinary", 1))
+	}
 	if s.SecretId == nil {
 		invalidParams.Add(request.NewErrParamRequired("SecretId"))
 	}
 	if s.SecretId != nil && len(*s.SecretId) < 1 {
 		invalidParams.Add(request.NewErrParamMinLen("SecretId", 1))
+	}
+	if s.SecretString != nil && len(*s.SecretString) < 1 {
+		invalidParams.Add(request.NewErrParamMinLen("SecretString", 1))
 	}
 
 	if invalidParams.Len() > 0 {
@@ -7298,6 +7735,9 @@ const (
 	// FilterNameStringTypePrimaryRegion is a FilterNameStringType enum value
 	FilterNameStringTypePrimaryRegion = "primary-region"
 
+	// FilterNameStringTypeOwningService is a FilterNameStringType enum value
+	FilterNameStringTypeOwningService = "owning-service"
+
 	// FilterNameStringTypeAll is a FilterNameStringType enum value
 	FilterNameStringTypeAll = "all"
 )
@@ -7310,7 +7750,32 @@ func FilterNameStringType_Values() []string {
 		FilterNameStringTypeTagKey,
 		FilterNameStringTypeTagValue,
 		FilterNameStringTypePrimaryRegion,
+		FilterNameStringTypeOwningService,
 		FilterNameStringTypeAll,
+	}
+}
+
+const (
+	// SortByTypeCreatedDate is a SortByType enum value
+	SortByTypeCreatedDate = "created-date"
+
+	// SortByTypeLastAccessedDate is a SortByType enum value
+	SortByTypeLastAccessedDate = "last-accessed-date"
+
+	// SortByTypeLastChangedDate is a SortByType enum value
+	SortByTypeLastChangedDate = "last-changed-date"
+
+	// SortByTypeName is a SortByType enum value
+	SortByTypeName = "name"
+)
+
+// SortByType_Values returns all elements of the SortByType enum
+func SortByType_Values() []string {
+	return []string{
+		SortByTypeCreatedDate,
+		SortByTypeLastAccessedDate,
+		SortByTypeLastChangedDate,
+		SortByTypeName,
 	}
 }
 

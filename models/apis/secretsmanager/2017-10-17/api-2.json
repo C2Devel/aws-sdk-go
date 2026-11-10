@@ -5,14 +5,33 @@
     "endpointPrefix":"secretsmanager",
     "jsonVersion":"1.1",
     "protocol":"json",
+    "protocols":["json"],
     "serviceFullName":"AWS Secrets Manager",
     "serviceId":"Secrets Manager",
     "signatureVersion":"v4",
     "signingName":"secretsmanager",
     "targetPrefix":"secretsmanager",
-    "uid":"secretsmanager-2017-10-17"
+    "uid":"secretsmanager-2017-10-17",
+    "auth":["aws.auth#sigv4"]
   },
   "operations":{
+    "BatchGetSecretValue":{
+      "name":"BatchGetSecretValue",
+      "http":{
+        "method":"POST",
+        "requestUri":"/"
+      },
+      "input":{"shape":"BatchGetSecretValueRequest"},
+      "output":{"shape":"BatchGetSecretValueResponse"},
+      "errors":[
+        {"shape":"ResourceNotFoundException"},
+        {"shape":"InvalidParameterException"},
+        {"shape":"InvalidRequestException"},
+        {"shape":"DecryptionFailure"},
+        {"shape":"InternalServiceError"},
+        {"shape":"InvalidNextTokenException"}
+      ]
+    },
     "CancelRotateSecret":{
       "name":"CancelRotateSecret",
       "http":{
@@ -163,6 +182,7 @@
       "output":{"shape":"ListSecretsResponse"},
       "errors":[
         {"shape":"InvalidParameterException"},
+        {"shape":"InvalidRequestException"},
         {"shape":"InvalidNextTokenException"},
         {"shape":"InternalServiceError"}
       ]
@@ -361,6 +381,18 @@
     }
   },
   "shapes":{
+    "APIErrorListType":{
+      "type":"list",
+      "member":{"shape":"APIErrorType"}
+    },
+    "APIErrorType":{
+      "type":"structure",
+      "members":{
+        "SecretId":{"shape":"SecretIdType"},
+        "ErrorCode":{"shape":"ErrorCode"},
+        "Message":{"shape":"ErrorMessage"}
+      }
+    },
     "AddReplicaRegionListType":{
       "type":"list",
       "member":{"shape":"ReplicaRegionType"},
@@ -370,6 +402,26 @@
       "type":"long",
       "max":1000,
       "min":1
+    },
+    "BatchGetSecretValueRequest":{
+      "type":"structure",
+      "members":{
+        "SecretIdList":{"shape":"SecretIdListType"},
+        "Filters":{"shape":"FiltersListType"},
+        "MaxResults":{
+          "shape":"MaxResultsBatchType",
+          "box":true
+        },
+        "NextToken":{"shape":"NextTokenType"}
+      }
+    },
+    "BatchGetSecretValueResponse":{
+      "type":"structure",
+      "members":{
+        "SecretValues":{"shape":"SecretValuesType"},
+        "NextToken":{"shape":"NextTokenType"},
+        "Errors":{"shape":"APIErrorListType"}
+      }
     },
     "BooleanType":{"type":"boolean"},
     "CancelRotateSecretRequest":{
@@ -505,6 +557,7 @@
           "shape":"DeletedDateType",
           "box":true
         },
+        "NextRotationDate":{"shape":"NextRotationDateType"},
         "Tags":{"shape":"TagListType"},
         "VersionIdsToStages":{"shape":"SecretVersionsToStagesMapType"},
         "OwningService":{"shape":"OwningServiceType"},
@@ -533,6 +586,7 @@
       },
       "exception":true
     },
+    "ErrorCode":{"type":"string"},
     "ErrorMessage":{"type":"string"},
     "ExcludeCharactersType":{
       "type":"string",
@@ -558,13 +612,14 @@
         "tag-key",
         "tag-value",
         "primary-region",
+        "owning-service",
         "all"
       ]
     },
     "FilterValueStringType":{
       "type":"string",
       "max":512,
-      "pattern":"^\\!?[a-zA-Z0-9 :_@\\/\\+\\=\\.\\-]*$"
+      "pattern":"^\\!?[a-zA-Z0-9 :_@\\/\\+\\=\\.\\-\\!]*$"
     },
     "FilterValuesStringList":{
       "type":"list",
@@ -733,12 +788,17 @@
     "ListSecretsRequest":{
       "type":"structure",
       "members":{
+        "IncludePlannedDeletion":{
+          "shape":"BooleanType",
+          "box":true
+        },
         "MaxResults":{
           "shape":"MaxResultsType",
           "box":true
         },
         "NextToken":{"shape":"NextTokenType"},
         "Filters":{"shape":"FiltersListType"},
+        "SortBy":{"shape":"SortByType"},
         "SortOrder":{"shape":"SortOrderType"}
       }
     },
@@ -756,6 +816,12 @@
       },
       "exception":true
     },
+    "MaxResultsBatchType":{
+      "type":"integer",
+      "box":true,
+      "max":20,
+      "min":1
+    },
     "MaxResultsType":{
       "type":"integer",
       "max":100,
@@ -766,6 +832,7 @@
       "max":512,
       "min":1
     },
+    "NextRotationDateType":{"type":"timestamp"},
     "NextTokenType":{
       "type":"string",
       "max":4096,
@@ -833,7 +900,8 @@
         },
         "SecretBinary":{"shape":"SecretBinaryType"},
         "SecretString":{"shape":"SecretStringType"},
-        "VersionStages":{"shape":"SecretVersionStagesType"}
+        "VersionStages":{"shape":"SecretVersionStagesType"},
+        "RotationToken":{"shape":"RotationTokenType"}
       }
     },
     "PutSecretValueResponse":{
@@ -995,6 +1063,13 @@
         "ScheduleExpression":{"shape":"ScheduleExpressionType"}
       }
     },
+    "RotationTokenType":{
+      "type":"string",
+      "max":256,
+      "min":36,
+      "pattern":"^[a-zA-Z0-9\\-]+$",
+      "sensitive":true
+    },
     "ScheduleExpressionType":{
       "type":"string",
       "max":256,
@@ -1009,8 +1084,14 @@
     "SecretBinaryType":{
       "type":"blob",
       "max":65536,
-      "min":0,
+      "min":1,
       "sensitive":true
+    },
+    "SecretIdListType":{
+      "type":"list",
+      "member":{"shape":"SecretIdType"},
+      "max":20,
+      "min":1
     },
     "SecretIdType":{
       "type":"string",
@@ -1043,6 +1124,7 @@
           "box":true
         },
         "DeletedDate":{"shape":"DeletedDateType"},
+        "NextRotationDate":{"shape":"NextRotationDateType"},
         "Tags":{"shape":"TagListType"},
         "SecretVersionsToStages":{"shape":"SecretVersionsToStagesMapType"},
         "OwningService":{"shape":"OwningServiceType"},
@@ -1065,8 +1147,27 @@
     "SecretStringType":{
       "type":"string",
       "max":65536,
-      "min":0,
+      "min":1,
       "sensitive":true
+    },
+    "SecretValueEntry":{
+      "type":"structure",
+      "members":{
+        "ARN":{"shape":"SecretARNType"},
+        "Name":{"shape":"SecretNameType"},
+        "VersionId":{"shape":"SecretVersionIdType"},
+        "SecretBinary":{"shape":"SecretBinaryType"},
+        "SecretString":{"shape":"SecretStringType"},
+        "VersionStages":{"shape":"SecretVersionStagesType"},
+        "CreatedDate":{
+          "shape":"CreatedDateType",
+          "box":true
+        }
+      }
+    },
+    "SecretValuesType":{
+      "type":"list",
+      "member":{"shape":"SecretValueEntry"}
     },
     "SecretVersionIdType":{
       "type":"string",
@@ -1108,6 +1209,15 @@
       "type":"map",
       "key":{"shape":"SecretVersionIdType"},
       "value":{"shape":"SecretVersionStagesType"}
+    },
+    "SortByType":{
+      "type":"string",
+      "enum":[
+        "created-date",
+        "last-accessed-date",
+        "last-changed-date",
+        "name"
+      ]
     },
     "SortOrderType":{
       "type":"string",
