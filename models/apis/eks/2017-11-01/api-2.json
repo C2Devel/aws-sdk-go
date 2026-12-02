@@ -940,7 +940,6 @@
     },
     "ControlPlaneScalingConfig":{
       "type":"structure",
-      "required":["tier"],
       "members":{
         "tier":{"shape":"String"}
       }

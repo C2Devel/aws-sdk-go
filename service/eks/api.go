@@ -5357,8 +5357,7 @@ func (s *ConnectorConfigResponse) SetRoleArn(v string) *ConnectorConfigResponse 
 type ControlPlaneScalingConfig struct {
 	_ struct{} `type:"structure"`
 
-	// Tier is a required field
-	Tier *string `locationName:"tier" type:"string" required:"true"`
+	Tier *string `locationName:"tier" type:"string"`
 }
 
 // String returns the string representation.
@@ -5377,19 +5376,6 @@ func (s ControlPlaneScalingConfig) String() string {
 // value will be replaced with "sensitive".
 func (s ControlPlaneScalingConfig) GoString() string {
 	return s.String()
-}
-
-// Validate inspects the fields of the type to determine if they are valid.
-func (s *ControlPlaneScalingConfig) Validate() error {
-	invalidParams := request.ErrInvalidParams{Context: "ControlPlaneScalingConfig"}
-	if s.Tier == nil {
-		invalidParams.Add(request.NewErrParamRequired("Tier"))
-	}
-
-	if invalidParams.Len() > 0 {
-		return invalidParams
-	}
-	return nil
 }
 
 // SetTier sets the Tier field's value.
@@ -5566,8 +5552,8 @@ type CreateClusterInput struct {
 	// of the request.
 	ClientRequestToken *string `locationName:"clientRequestToken" type:"string" idempotencyToken:"true"`
 
-	// The control plane tier for a new EKS v3 cluster. Omit to use the service
-	// default.
+	// The control plane tier for a new EKS v3 cluster. Omit the configuration or
+	// leave tier unset to use the service default, tier-large.
 	ControlPlaneScalingConfig *ControlPlaneScalingConfig `locationName:"controlPlaneScalingConfig" type:"structure"`
 
 	// The encryption configuration for the cluster.
@@ -5667,11 +5653,6 @@ func (s *CreateClusterInput) Validate() error {
 	}
 	if s.Version == nil {
 		invalidParams.Add(request.NewErrParamRequired("Version"))
-	}
-	if s.ControlPlaneScalingConfig != nil {
-		if err := s.ControlPlaneScalingConfig.Validate(); err != nil {
-			invalidParams.AddNested("ControlPlaneScalingConfig", err.(request.ErrInvalidParams))
-		}
 	}
 	if s.LegacyClusterParams != nil {
 		if err := s.LegacyClusterParams.Validate(); err != nil {
@@ -12028,8 +12009,9 @@ type UpdateClusterConfigInput struct {
 	// of the request.
 	ClientRequestToken *string `locationName:"clientRequestToken" type:"string" idempotencyToken:"true"`
 
-	// The new control plane tier for an existing EKS v3 cluster. Send separately
-	// from security group changes.
+	// The new control plane tier for an existing EKS v3 cluster. Omit the configuration
+	// or leave tier unset to keep the current tier unchanged. Send separately from
+	// security group changes.
 	ControlPlaneScalingConfig *ControlPlaneScalingConfig `locationName:"controlPlaneScalingConfig" type:"structure"`
 
 	// Enable or disable exporting the Kubernetes control plane logs for your cluster
@@ -12078,11 +12060,6 @@ func (s *UpdateClusterConfigInput) Validate() error {
 	}
 	if s.Name != nil && len(*s.Name) < 1 {
 		invalidParams.Add(request.NewErrParamMinLen("Name", 1))
-	}
-	if s.ControlPlaneScalingConfig != nil {
-		if err := s.ControlPlaneScalingConfig.Validate(); err != nil {
-			invalidParams.AddNested("ControlPlaneScalingConfig", err.(request.ErrInvalidParams))
-		}
 	}
 
 	if invalidParams.Len() > 0 {

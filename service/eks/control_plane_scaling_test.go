@@ -80,3 +80,73 @@ func TestControlPlaneScalingConfigWireContract(t *testing.T) {
 		t.Fatalf("describe response tier: %q", got)
 	}
 }
+
+func TestControlPlaneScalingConfigOptionalWireContract(t *testing.T) {
+	for _, operation := range []string{"CreateCluster", "UpdateClusterConfig"} {
+		for _, tc := range []struct {
+			name   string
+			config *eks.ControlPlaneScalingConfig
+		}{
+			{name: "omitted"},
+			{name: "empty", config: &eks.ControlPlaneScalingConfig{}},
+		} {
+			t.Run(operation+"/"+tc.name, func(t *testing.T) {
+				requests := make(chan map[string]interface{}, 1)
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					var body map[string]interface{}
+					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+						t.Errorf("decode request: %v", err)
+						w.WriteHeader(http.StatusBadRequest)
+						return
+					}
+					requests <- body
+					w.Header().Set("Content-Type", "application/json")
+					_, _ = w.Write([]byte(`{}`))
+				}))
+				defer server.Close()
+
+				client := eks.New(session.Must(session.NewSession(&aws.Config{
+					Credentials: credentials.NewStaticCredentials("test", "test", ""),
+					Endpoint:    aws.String(server.URL),
+					Region:      aws.String("ru-msk"),
+				})))
+				var err error
+				switch operation {
+				case "CreateCluster":
+					_, err = client.CreateCluster(&eks.CreateClusterInput{
+						Name:                      aws.String("test"),
+						Version:                   aws.String("1.30"),
+						PlatformVersion:           aws.String("eks.3"),
+						ResourcesVpcConfig:        &eks.VpcConfigRequest{SubnetIds: aws.StringSlice([]string{"subnet-1"})},
+						ControlPlaneScalingConfig: tc.config,
+					})
+				case "UpdateClusterConfig":
+					_, err = client.UpdateClusterConfig(&eks.UpdateClusterConfigInput{
+						Name:                      aws.String("test"),
+						ControlPlaneScalingConfig: tc.config,
+					})
+				}
+				if err != nil {
+					t.Fatalf("request rejected: %v", err)
+				}
+
+				select {
+				case body := <-requests:
+					config, present := body["controlPlaneScalingConfig"]
+					if tc.config == nil {
+						if present {
+							t.Fatalf("nil configuration must be omitted, got %v", config)
+						}
+						return
+					}
+					fields, ok := config.(map[string]interface{})
+					if !present || !ok || len(fields) != 0 {
+						t.Fatalf("empty configuration must serialize as {}, got %v", config)
+					}
+				default:
+					t.Fatal("request did not reach the server")
+				}
+			})
+		}
+	}
+}
