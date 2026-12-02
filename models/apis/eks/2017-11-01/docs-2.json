@@ -909,6 +909,8 @@
     "String": {
       "base": null,
       "refs": {
+        "CreateNodegroupRequest$imageId": "<p>The custom worker image ID (cmi-...). Required packages must be preinstalled. If omitted, the cluster image is used. Cannot be combined with launchTemplate.</p>",
+        "Nodegroup$imageId": "<p>The explicitly selected custom worker image ID, if specified.</p>",
         "AccessDeniedException$message": null,
         "Addon$addonName": "<p>The name of the add-on.</p>",
         "Addon$addonVersion": "<p>The version of the add-on.</p>",
