@@ -61,7 +61,8 @@ AWS API представлено в виде `.json` файлов в сабди�
 В C2 EKS v3 поле `controlPlaneScalingConfig.tier` задаёт лимиты ресурсов
 контейнеров control plane. Это расширение API C2. Доступны значения
 `tier-large`, `tier-2large`, `tier-4large` и `tier-8large`.
-Если поле не передано при создании, сервис выбирает уровень по умолчанию.
+Если `ControlPlaneScalingConfig` не задан или передан без `Tier`, при создании
+сервис выбирает уровень по умолчанию, а при обновлении сохраняет текущий уровень.
 У существующих кластеров может возвращаться `standard`; его нельзя выбрать
 при создании нового кластера.
 
@@ -74,22 +75,61 @@ input.ControlPlaneScalingConfig = &eks.ControlPlaneScalingConfig{
 ```
 
 Уровень существующего кластера меняется без пересоздания через
-`UpdateClusterConfig`. Дождитесь успешного завершения операции по ID из
-`output.Update.Id`, затем прочитайте фактический уровень через
-`DescribeCluster`:
+`UpdateClusterConfig`. Проверяйте результат через `DescribeCluster`: успешное
+завершение — статус `READY` и запрошенный уровень. `DescribeUpdate` для ожидания
+этого изменения не используется. В примере нужны пакеты `context`, `fmt` и
+`time`; тайм-аут и интервал опроса подберите для своего окружения:
 
 ```go
-output, err := client.UpdateClusterConfig(&eks.UpdateClusterConfigInput{
+ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+defer cancel()
+requestedTier := "tier-2large"
+
+output, err := client.UpdateClusterConfigWithContext(ctx, &eks.UpdateClusterConfigInput{
     Name: aws.String(clusterName),
     ControlPlaneScalingConfig: &eks.ControlPlaneScalingConfig{
-        Tier: aws.String("tier-2large"),
+        Tier: aws.String(requestedTier),
     },
 })
 if err != nil {
     return err
 }
-updateID := aws.StringValue(output.Update.Id)
-// Опросите DescribeUpdate с updateID до статуса Successful.
+if output == nil || output.Update == nil {
+    return fmt.Errorf("UpdateClusterConfig returned no update")
+}
+switch status := aws.StringValue(output.Update.Status); status {
+case eks.UpdateStatusFailed, eks.UpdateStatusCancelled:
+    return fmt.Errorf("control plane update: %s", status)
+}
+
+ticker := time.NewTicker(10 * time.Second)
+defer ticker.Stop()
+for {
+    result, err := client.DescribeClusterWithContext(ctx, &eks.DescribeClusterInput{
+        Name: aws.String(clusterName),
+    })
+    if err != nil {
+        return err
+    }
+    if result == nil || result.Cluster == nil {
+        return fmt.Errorf("DescribeCluster returned no cluster")
+    }
+    cluster := result.Cluster
+    switch status := aws.StringValue(cluster.Status); status {
+    case "ERROR", eks.ClusterStatusFailed:
+        return fmt.Errorf("control plane update: cluster status %s", status)
+    case eks.ClusterStatusReady:
+        if cluster.ControlPlaneScalingConfig != nil &&
+            aws.StringValue(cluster.ControlPlaneScalingConfig.Tier) == requestedTier {
+            return nil
+        }
+    }
+    select {
+    case <-ctx.Done():
+        return ctx.Err()
+    case <-ticker.C:
+    }
+}
 ```
 
 Обновление уровня отправляйте отдельно от изменения security groups: C2 не
