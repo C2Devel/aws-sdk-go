@@ -1,3 +1,11 @@
+Release v1.44.10-ROCKIT26 (2026-12-04)
+===
+
+### Service client updates:
+* `service/ec2`: Update service API
+  * Make `BgpAsn` optional in `CreateCustomerGateway`
+
+
 Release v1.44.10-ROCKIT25 (2026-10-16)
 ===
 
