@@ -5906,6 +5906,10 @@ type CreateNodegroupInput struct {
 	// in the Amazon EKS User Guide.
 	DiskSize *int64 `locationName:"diskSize" type:"integer"`
 
+	// The custom worker image ID (cmi-...). Required packages must be preinstalled.
+	// If omitted, the cluster image is used. Cannot be combined with launchTemplate.
+	ImageId *string `locationName:"imageId" type:"string"`
+
 	// Specify the instance types for a node group. If you specify a GPU instance
 	// type, be sure to specify AL2_x86_64_GPU with the amiType parameter. If you
 	// specify launchTemplate, then you can specify zero or one instance type in
@@ -6093,6 +6097,12 @@ func (s *CreateNodegroupInput) SetClusterName(v string) *CreateNodegroupInput {
 // SetDiskSize sets the DiskSize field's value.
 func (s *CreateNodegroupInput) SetDiskSize(v int64) *CreateNodegroupInput {
 	s.DiskSize = &v
+	return s
+}
+
+// SetImageId sets the ImageId field's value.
+func (s *CreateNodegroupInput) SetImageId(v string) *CreateNodegroupInput {
+	s.ImageId = &v
 	return s
 }
 
@@ -9880,6 +9890,9 @@ type Nodegroup struct {
 	// health, they are listed here.
 	Health *NodegroupHealth `locationName:"health" type:"structure"`
 
+	// The explicitly selected custom worker image ID, if specified.
+	ImageId *string `locationName:"imageId" type:"string"`
+
 	// If the node group wasn't deployed with a launch template, then this is the
 	// instance type that is associated with the node group. If the node group was
 	// deployed with a launch template, then this is null.
@@ -10007,6 +10020,12 @@ func (s *Nodegroup) SetDiskSize(v int64) *Nodegroup {
 // SetHealth sets the Health field's value.
 func (s *Nodegroup) SetHealth(v *NodegroupHealth) *Nodegroup {
 	s.Health = v
+	return s
+}
+
+// SetImageId sets the ImageId field's value.
+func (s *Nodegroup) SetImageId(v string) *Nodegroup {
+	s.ImageId = &v
 	return s
 }
 

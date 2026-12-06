@@ -1008,6 +1008,7 @@
         "subnets"
       ],
       "members":{
+        "imageId":{"shape":"String"},
         "clusterName":{
           "shape":"String",
           "location":"uri",
@@ -1927,6 +1928,7 @@
     "Nodegroup":{
       "type":"structure",
       "members":{
+        "imageId":{"shape":"String"},
         "nodegroupName":{"shape":"String"},
         "nodegroupArn":{"shape":"String"},
         "clusterName":{"shape":"String"},
