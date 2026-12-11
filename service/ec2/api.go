@@ -132062,6 +132062,8 @@ type NatGateway struct {
 	// contact us through the Support Center (https://console.aws.amazon.com/support/home?).
 	ProvisionedBandwidth *ProvisionedBandwidth `locationName:"provisionedBandwidth" type:"structure"`
 
+	RouteTableId *string `locationName:"routeTableId" type:"string"`
+
 	// The state of the NAT gateway.
 	//
 	//    * pending: The NAT gateway is being created and is not ready to process
@@ -132172,6 +132174,12 @@ func (s *NatGateway) SetNatGatewayId(v string) *NatGateway {
 // SetProvisionedBandwidth sets the ProvisionedBandwidth field's value.
 func (s *NatGateway) SetProvisionedBandwidth(v *ProvisionedBandwidth) *NatGateway {
 	s.ProvisionedBandwidth = v
+	return s
+}
+
+// SetRouteTableId sets the RouteTableId field's value.
+func (s *NatGateway) SetRouteTableId(v string) *NatGateway {
+	s.RouteTableId = &v
 	return s
 }
 

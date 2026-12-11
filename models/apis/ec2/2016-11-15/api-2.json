@@ -28885,6 +28885,10 @@
         "AutoProvisionZones":{
           "shape":"AutoProvisionZonesState",
           "locationName":"autoProvisionZones"
+        },
+        "RouteTableId":{
+          "shape":"String",
+          "locationName":"routeTableId"
         }
       }
     },
