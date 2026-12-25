@@ -1,3 +1,11 @@
+Release v1.44.10-ROCKIT27 (2026-12-25)
+===
+
+### Service client updates:
+* `service/ec2`: Update service API
+  * Add `RouteTableId` to `NatGateway`
+
+
 Release v1.44.10-ROCKIT26 (2026-12-04)
 ===
 
